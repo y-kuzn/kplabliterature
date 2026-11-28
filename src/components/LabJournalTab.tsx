@@ -134,10 +134,10 @@ const DEFAULT_THT_CONFIG = (): ThTConfig => ({
     { id: "c1", mixId: "M1", name: "Peptide + LCN1 1:10", category: "reaction", mode: "ratio", value: 10, peptideUm: 100, thtUm: 20, replicates: 3 },
     { id: "c2", mixId: "M2", name: "Peptide + LCN1 1:25", category: "reaction", mode: "ratio", value: 25, peptideUm: 100, thtUm: 20, replicates: 3 },
     { id: "c3", mixId: "M3", name: "Peptide + LCN1 1:50", category: "reaction", mode: "ratio", value: 50, peptideUm: 100, thtUm: 20, replicates: 3 },
-    { id: "c4", mixId: "M4", name: "Fibril control", category: "fibril_ctrl", mode: "direct", value: 0, peptideUm: 100, thtUm: 20, replicates: 3 },
     { id: "c5", mixId: "M5", name: "LCN1 control 10 uM", category: "chaperone_ctrl", mode: "direct", value: 10, peptideUm: 0, thtUm: 20, replicates: 3 },
     { id: "c6", mixId: "M6", name: "LCN1 control 4 uM", category: "chaperone_ctrl", mode: "direct", value: 4, peptideUm: 0, thtUm: 20, replicates: 3 },
     { id: "c7", mixId: "M7", name: "LCN1 control 2 uM", category: "chaperone_ctrl", mode: "direct", value: 2, peptideUm: 0, thtUm: 20, replicates: 3 },
+    { id: "c4", mixId: "M4", name: "Fibril control", category: "fibril_ctrl", mode: "direct", value: 0, peptideUm: 100, thtUm: 20, replicates: 3 },
     { id: "c8", mixId: "M8", name: "PBS + ThT control", category: "blank", mode: "direct", value: 0, peptideUm: 0, thtUm: 20, replicates: 3 },
   ],
   checkedSteps: [],
@@ -228,12 +228,17 @@ function buildPlateLayout(cfg: ThTConfig): Record<string, WellAssignment> {
   const startCol = cfg.avoidEdges ? 1 : 0;
   const endCol = cfg.avoidEdges ? 10 : 11;
 
-  // Smart row-packing: keep triplicates of the same category together if they fit on a row
+  // Smart row-packing: reactions first, then chaperone controls directly underneath, then fibril control, then blank
+  const catOrder: Record<string, number> = { reaction: 0, chaperone_ctrl: 1, fibril_ctrl: 2, blank: 3 };
+  const orderedConds = [...cfg.conditions].sort(
+    (a, b) => (catOrder[a.category] ?? 9) - (catOrder[b.category] ?? 9)
+  );
+
   let curR = startRow;
   let curC = startCol;
   let prevCat: string | null = null;
 
-  for (const cond of cfg.conditions) {
+  for (const cond of orderedConds) {
     const reps = Math.max(1, Math.min(12, cond.replicates || 3));
     const chapUm =
       cond.mode === "ratio" && cond.value > 0 && cond.peptideUm > 0
