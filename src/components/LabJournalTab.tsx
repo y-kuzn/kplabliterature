@@ -571,7 +571,7 @@ export default function LabJournalTab({ selectedPapers }: Props) {
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div translate="no" className="notranslate grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left Sidebar: Private Entries */}
       <div className="lg:col-span-3 space-y-4">
         <div className="rounded-3xl bg-white dark:bg-[#1E1F20] border border-[#E3E8EF] dark:border-[#333537] shadow-card p-4 space-y-3">
